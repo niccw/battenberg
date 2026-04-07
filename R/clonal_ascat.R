@@ -1691,7 +1691,7 @@ recalc_psi_t = function(psi, rho, gamma_param, lrrsegmented, segBAF.table, sigle
                                      siglevel_LogR=siglevel_LogR, 
                                      maxdist_LogR=maxdist_LogR)
     # Include this segment if we want to include all segments, or if we don't want subclonal segments include it only if its clonal
-    if (include_subcl_segments | segment_info$is.clonal) {
+    if (isTRUE(include_subcl_segments) || isTRUE(segment_info$is.clonal)) {
       nMaj = segment_info$nMaj.test
       nMin = segment_info$nMin.test
       psi_t = calc_psi_t(nMaj+nMin, s[i, "r"], rho, gamma_param)
