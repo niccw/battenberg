@@ -220,8 +220,23 @@ clonal_findcentroid.plot = function(minimise, dist_choice, d, psis, rhos, new_bo
   rho_max_label_standardised = ( rho_max_label - rho_min ) / rho_range
   rho_label_interval_standardised = rho_label_interval / rho_range
   
-  axis(1, at = seq(psi_min_label_standardised, psi_max_label_standardised, by = psi_label_interval_standardised), labels = seq(psi_min_label, psi_max_label, by = psi_label_interval))
-  axis(2, at = seq(rho_min_label_standardised, rho_max_label_standardised, by = rho_label_interval_standardised), labels = seq(rho_min_label, rho_max_label, by = rho_label_interval))
+  # When the search window is narrow (< 0.1 ploidy range or < 0.01 purity range),
+  # ceiling/floor rounding may produce psi_min_label > psi_max_label (no regular-interval
+  # tick fits within the window). Passing such inverted bounds to seq() triggers
+  # "wrong sign in 'by' argument". Guard both axes: if at least one tick fits, draw
+  # the normal grid; otherwise fall back to a single midpoint label.
+  
+  if (psi_min_label <= psi_max_label) {
+    axis(1, at = seq(psi_min_label_standardised, psi_max_label_standardised, by = psi_label_interval_standardised), labels = seq(psi_min_label, psi_max_label, by = psi_label_interval))
+  } else {
+    axis(1, at = 0.5, labels = round((psi_min + psi_max) / 2, 2))
+  }
+
+  if (rho_min_label <= rho_max_label) {
+    axis(2, at = seq(rho_min_label_standardised, rho_max_label_standardised, by = rho_label_interval_standardised), labels = seq(rho_min_label, rho_max_label, by = rho_label_interval))
+  } else {
+    axis(2, at = 0.5, labels = round((rho_min + rho_max) / 2, 3))
+  }
   
   points( ( psis - psi_min ) / psi_range , ( rhos - rho_min ) / rho_range , col=c("green", "darkgreen"), pch="X", cex = 2 )
 }
