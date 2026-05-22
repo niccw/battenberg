@@ -9,7 +9,8 @@ runASCAT_enhanced = function(lrr, baf, lrrsegmented, bafsegmented, chromosomes, 
                              cnaStatusFile = "copynumber_solution_status.txt", gamma = 0.55, allow100percent,
                              reliabilityFile=NA, min.ploidy=1.6, max.ploidy=4.8, min.rho=0.1, max.rho=1.0,
                              min.goodness=63, uninformative_BAF_threshold = 0.51, chr.names, analysis="paired",
-                             smart_ordering = TRUE, early_termination = TRUE, verbose = TRUE) {
+                             smart_ordering = TRUE, early_termination = TRUE, verbose = TRUE,
+                             min_percentzero = 0.01, min_perczeroAbb = 0.1, verbose_zerocopy = FALSE) {
 
   start_time <- Sys.time()
 
@@ -75,7 +76,10 @@ runASCAT_enhanced = function(lrr, baf, lrrsegmented, bafsegmented, chromosomes, 
       # Fast solution calculation
       solution <- calculate_solution_fast(psi, rho, s_b, s_r, s_length, total_length, gamma,
                                          min.ploidy, max.ploidy, min.rho, max.rho,
-                                         min.goodness, m, TheoretMaxdist, minimise, allow100percent)
+                                         min.goodness, m, TheoretMaxdist, minimise, allow100percent,
+                                         min_percentzero = min_percentzero,
+                                         min_perczeroAbb = min_perczeroAbb,
+                                         verbose_zerocopy = verbose_zerocopy)
 
       if (!is.null(solution)) {
         nropt = nropt + 1
@@ -128,7 +132,10 @@ runASCAT_enhanced = function(lrr, baf, lrrsegmented, bafsegmented, chromosomes, 
         solution <- calculate_solution_fast(psi, rho, s_b, s_r, s_length, total_length, gamma,
                                            min.ploidy, max.ploidy, min.rho, max.rho,
                                            min.goodness, m, TheoretMaxdist, minimise, allow100percent,
-                                           skip_zero_check = TRUE)
+                                           skip_zero_check = TRUE,
+                                           min_percentzero = min_percentzero,
+                                           min_perczeroAbb = min_perczeroAbb,
+                                           verbose_zerocopy = verbose_zerocopy)
 
         if (!is.null(solution)) {
           nropt = nropt + 1
@@ -309,7 +316,10 @@ is_local_minimum_fast <- function(d, i, j, center_value) {
 calculate_solution_fast <- function(psi, rho, s_b, s_r, s_length, total_length, gamma,
                                    min.ploidy, max.ploidy, min.rho, max.rho,
                                    min.goodness, distance_value, TheoretMaxdist, minimise,
-                                   allow100percent, skip_zero_check = FALSE) {
+                                   allow100percent, skip_zero_check = FALSE,
+                                   min_percentzero = 0.01,
+                                   min_perczeroAbb = 0.1,
+                                   verbose_zerocopy = FALSE) {
 
   # Quick input validation
   if (is.na(psi) || is.na(rho) || psi <= 0 || rho <= 0 || rho > 1.1) {
@@ -377,7 +387,16 @@ calculate_solution_fast <- function(psi, rho, s_b, s_r, s_length, total_length, 
 
     if (is.na(perczeroAbb)) perczeroAbb <- 0
 
-    if (!(percentzero > 0.01 || perczeroAbb > 0.1)) {
+    if (verbose_zerocopy) {
+      cat(sprintf(
+        "[zero-copy check] psi=%.3f rho=%.3f | goodness=%.1f | percentzero=%.4f perczeroAbb=%.4f | %s\n",
+        psi, rho, goodnessOfFit,
+        percentzero, perczeroAbb,
+        ifelse(percentzero > min_percentzero || perczeroAbb > min_perczeroAbb, "PASS", "REJECT")
+      ))
+    }
+
+    if (!(percentzero > min_percentzero || perczeroAbb > min_perczeroAbb)) {
       return(NULL)
     }
   }
