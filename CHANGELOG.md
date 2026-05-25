@@ -55,6 +55,12 @@ zero-copy filter is the failure mode before relaxing thresholds in production:
 [zero-copy check] psi=5.100 rho=0.710 | goodness=78.3 | percentzero=0.0000 perczeroAbb=0.0000 | REJECT
 ```
 
+**Fix (follow-up):** Added `min_percentzero`, `min_perczeroAbb`, and `verbose_zerocopy`
+to the top-level `battenberg()` function signature and passed them through to the
+`fit.copy.number()` call. Previously these parameters were only available in
+`fit.copy.number()` directly; callers using the `battenberg()` wrapper (including the
+Nextflow pipeline) had these values silently dropped.
+
 **Files changed**
 
 - `R/grid_search.R` — `calculate_solution_fast`: added `min_percentzero`, `min_perczeroAbb`,
@@ -63,6 +69,8 @@ zero-copy filter is the failure mode before relaxing thresholds in production:
   through to both internal `calculate_solution_fast` calls.
 - `R/fitcopynumber.R` — `fit.copy.number`: added `min_percentzero`, `min_perczeroAbb`,
   `verbose_zerocopy` parameters and passed them through to `runASCAT_enhanced`.
+- `R/battenberg.R` — `battenberg`: added `min_percentzero`, `min_perczeroAbb`,
+  `verbose_zerocopy` parameters and passed them through to `fit.copy.number()`.
 
 **Usage**
 

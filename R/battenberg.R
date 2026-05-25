@@ -125,7 +125,10 @@ battenberg = function(analysis="paired",
                       prior_breakpoints_file=NULL,
                       genomebuild="hg19",
                       chrom_coord_file=NULL,
-		      enhanced_grid_search = F) {
+		      enhanced_grid_search = F,
+		      min_percentzero = 0.01,
+		      min_perczeroAbb = 0.1,
+		      verbose_zerocopy = FALSE) {
 
   requireNamespace("foreach")
   requireNamespace("doParallel")
@@ -570,7 +573,10 @@ battenberg = function(analysis="paired",
                     read_depth=30,
                     analysis=analysis,
                     nthreads=nthreads,
-                    enhanced_grid_search=enhanced_grid_search)
+                    enhanced_grid_search=enhanced_grid_search,
+                    min_percentzero=min_percentzero,
+                    min_perczeroAbb=min_perczeroAbb,
+                    verbose_zerocopy=verbose_zerocopy)
     
     # Go over all segments, determine which segements are a mixture of two states and fit a second CN state
     print("callSubclones")
