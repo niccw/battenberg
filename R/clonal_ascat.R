@@ -878,7 +878,11 @@ get_new_bounds = function( input_optimum_pair, ininitial_bounds ) # kjd 21-2-201
 {
   psi_optimum = input_optimum_pair$psi
   rho_optimum = input_optimum_pair$rho
-  
+
+  if (is.na(psi_optimum) || is.na(rho_optimum)) {
+    return(ininitial_bounds)
+  }
+
   psi_min_initial = ininitial_bounds$psi_min
   psi_max_initial = ininitial_bounds$psi_max
   rho_min_initial = ininitial_bounds$rho_min

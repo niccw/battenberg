@@ -125,7 +125,10 @@ battenberg = function(analysis="paired",
                       prior_breakpoints_file=NULL,
                       genomebuild="hg19",
                       chrom_coord_file=NULL,
-		      enhanced_grid_search = F) {
+		      enhanced_grid_search = F,
+		      use_preset_rho_psi = FALSE,
+		      preset_rho = NA,
+		      preset_psi = NA) {
 
   requireNamespace("foreach")
   requireNamespace("doParallel")
@@ -564,9 +567,9 @@ battenberg = function(analysis="paired",
                     min.goodness=min_goodness,
                     uninformative_BAF_threshold=uninformative_BAF_threshold,
                     gamma_param=platform_gamma,
-                    use_preset_rho_psi=F,
-                    preset_rho=NA,
-                    preset_psi=NA,
+                    use_preset_rho_psi=use_preset_rho_psi,
+                    preset_rho=preset_rho,
+                    preset_psi=preset_psi,
                     read_depth=30,
                     analysis=analysis,
                     nthreads=nthreads,
