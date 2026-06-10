@@ -1,7 +1,7 @@
 
 #' Run the Battenberg pipeline
 #'
-#' @param analysis The mode of Battenberg copy number analysis to be undertaken: 'paired' for tumour-normal pair, 'cell_line' for Cell line tumour-only and 'germline' for germline CNV of normal sample (Default: 'paired')
+#' @param analysis The mode of Battenberg copy number analysis to be undertaken: 'paired' for tumour-normal pair, 'cell_line' for Cell line tumour-only, 'tumor_only' for tumour samples without a matched normal and 'germline' for germline CNV of normal sample (Default: 'paired')
 #' @param samplename Sample identifier (tumour or germline), this is used as a prefix for the output files. If allele counts are supplied separately, they are expected to have this identifier as prefix.
 #' @param normalname Matched normal identifier, this is used as a prefix for the output files. If allele counts are supplied separately, they are expected to have this identifier as prefix.
 #' @param sample_data_file A BAM or CEL file for the sample
@@ -149,6 +149,20 @@ battenberg = function(analysis="paired",
     min_rho=0.99
     max_rho=1.01
   }
+  if (analysis == "tumor_only"){
+    calc_seg_baf_option=1
+    phasing_gamma=1
+    phasing_kmin=2
+    segmentation_gamma=20
+    segmentation_kmin=3
+    # no matched normal available, but we are reconstructing a pseudo-normal whose counts have this name coded
+    normalname = paste0(samplename, "_normal")
+    # tumour-only samples have variable purity, so allow a wide purity range to be searched
+    min_ploidy=min_ploidy
+    max_ploidy=max_ploidy
+    min_rho=0.01
+    max_rho=1.01
+  }
   if (analysis == "germline"){
     calc_seg_baf_option=1
     phasing_gamma=3
@@ -264,6 +278,27 @@ battenberg = function(analysis="paired",
                                 allelecounter_exe=allelecounter_exe,
                                 min_normal_depth=min_normal_depth,
                                 skip_allele_counting=skip_allele_counting[sampleidx])
+        } else if (analysis == "tumor_only") {
+          prepare_wgs_tumor_only(chrom_names=chrom_names,
+                                 chrom_coord=chrom_coord_file,
+                                 tumourbam=sample_data_file,
+                                 tumourname=samplename,
+                                 g1000lociprefix=g1000prefix,
+                                 g1000allelesprefix=g1000allelesprefix,
+                                 gamma_ivd=1e5,
+                                 kmin_ivd=50,
+                                 centromere_noise_seg_size=1e6,
+                                 centromere_dist=5e5,
+                                 min_het_dist=1e5,
+                                 gamma_logr=100,
+                                 length_adjacent=5e4,
+                                 gccorrectprefix=gccorrectprefix,
+                                 repliccorrectprefix=repliccorrectprefix,
+                                 min_base_qual=min_base_qual,
+                                 min_map_qual=min_map_qual,
+                                 allelecounter_exe=allelecounter_exe,
+                                 min_normal_depth=min_normal_depth,
+                                 skip_allele_counting=skip_allele_counting[sampleidx])
         } else if (analysis == "germline"){
           
           prepare_wgs_germline(chrom_names=chrom_names,

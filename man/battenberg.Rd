@@ -70,7 +70,7 @@ battenberg(
 )
 }
 \arguments{
-\item{analysis}{The mode of Battenberg copy number analysis to be undertaken: 'paired' for tumour-normal pair, 'cell_line' for Cell line tumour-only and 'germline' for germline CNV of normal sample (Default: 'paired')}
+\item{analysis}{The mode of Battenberg copy number analysis to be undertaken: 'paired' for tumour-normal pair, 'cell_line' for Cell line tumour-only, 'tumor_only' for tumour samples without a matched normal and 'germline' for germline CNV of normal sample (Default: 'paired')}
 
 \item{samplename}{Sample identifier (tumour or germline), this is used as a prefix for the output files. If allele counts are supplied separately, they are expected to have this identifier as prefix.}
 

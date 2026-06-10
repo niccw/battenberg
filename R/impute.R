@@ -102,8 +102,8 @@ check.imputeinfofile = function(imputeinfofile, is.male, usebeagle) {
 #' @export
 get.chrom.names = function(imputeinfofile, is.male, chrom=NA, analysis="paired") {
   chrom_names = unique(parse.imputeinfofile(imputeinfofile, is.male, chrom=chrom)$chrom)
-  if (analysis=="cell_line" | analysis=="germline") {
-    # Both cell line and germline analysis do not yield usable data on X and Y, so remove
+  if (analysis=="cell_line" | analysis=="germline" | analysis=="tumor_only") {
+    # Cell line, germline and tumour-only analysis do not yield usable data on X and Y, so remove
     chrom_names = chrom_names[!chrom_names %in% c("X", "Y")]
   }
   return(chrom_names)
